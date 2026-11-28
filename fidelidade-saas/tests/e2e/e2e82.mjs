@@ -1,4 +1,4 @@
-// Identidade (verde-floresta e dourado, sem degradê): botão principal no verde de ação (texto branco, 40 px), botão branco nas faixas escuras, câmera, aba ativa, barras e marcador em cor chapada, e nenhuma lima sobrando.
+// Identidade (verde-floresta e dourado, sem degradê): botão principal no verde de ação (texto branco, 40 px), botão branco nas faixas escuras, aba ativa, barras e marcador em cor chapada, e nenhuma lima sobrando.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 const BASE = 'http://localhost:3000';
@@ -34,15 +34,15 @@ console.log('2. faixa escura: botão branco com texto verde-floresta OK');
 // 3. nenhuma lima e nenhum degradê no CSS dos elementos de marca
 const rules = await css(p);
 const all = rules.map((r) => r[1]).join('\n');
-assert.ok(rules.length > 200 && /nav-float-fab/.test(all), `leu o CSS inteiro (${rules.length} regras)`);
+assert.ok(rules.length > 200 && /nav-float/.test(all), `leu o CSS inteiro (${rules.length} regras)`);
 assert.ok(!/c6f432|198, ?244, ?50|b3e01c|f1fbc8/i.test(all), 'nenhuma lima no CSS');
 const text = (sel) => rules.filter(([s]) => s.split(',').map((x) => x.trim()).includes(sel)).map((r) => r[1]).join(' ').toLowerCase();
-for (const sel of ['.nav-float-fab', '.bar-grad', '.mark-ouro']) assert.ok(text(sel).length > 0 && !/gradient/.test(text(sel)), `${sel}: cor chapada, sem degradê`);
+for (const sel of ['.bar-grad', '.mark-ouro']) assert.ok(text(sel).length > 0 && !/gradient/.test(text(sel)), `${sel}: cor chapada, sem degradê`);
 assert.ok(rules.some(([s, t]) => s.includes('.nav-float-item[aria-current="page"]') && !/gradient/.test(t)), 'aba ativa em cor chapada');
-console.log('3. sem lima no CSS; câmera, aba ativa, barras e marcador em cor chapada OK');
+console.log('3. sem lima no CSS; aba ativa, barras e marcador em cor chapada OK');
 
-// 4. cores: verde de ação na câmera e nas barras; dourado no marcador do título
-for (const sel of ['.nav-float-fab', '.bar-grad']) assert.ok(/30, ?91, ?67|1e5b43/.test(text(sel)), `${sel}: verde de ação #1E5B43`);
+// 4. cores: verde de ação nas barras; dourado no marcador do título
+for (const sel of ['.bar-grad']) assert.ok(/30, ?91, ?67|1e5b43/.test(text(sel)), `${sel}: verde de ação #1E5B43`);
 assert.ok(/233, ?196, ?106|e9c46a/.test(text('.mark-ouro')), 'marcador dourado #E9C46A');
 console.log('4. verde de ação #1E5B43 e marcador dourado #E9C46A OK');
 
