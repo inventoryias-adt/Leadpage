@@ -1,8 +1,10 @@
 import type { SavedAddress } from '@/app/actions/location';
+import { AppCampaignStrip } from '@/components/AppCampaignStrip';
 import { BirthdayBanner } from '@/components/BirthdayBanner';
 import { Brand } from '@/components/Brand';
 import { Reveal } from '@/components/Reveal';
 import { PlacesExplorer, type PlaceCard, type PlaceOffer } from '@/components/PlacesExplorer';
+import { campaignsForCustomers } from '@/lib/app-campaigns-db';
 import { buildCampaigns } from '@/lib/campaigns';
 import { cashbackPct } from '@/lib/points-discount';
 import { offerEndText, promoActive } from '@/lib/orders';
@@ -26,6 +28,7 @@ export default async function LugaresPage({ searchParams }: { searchParams: Prom
   const perks = birthday ? await perkPlaces() : [];
   const perkOf = new Map(perks.map((p) => [p.id, `${p.birthdayPerkTitle} · ${perkCondition({ mode: p.birthdayPerkMode, points: p.birthdayPerkPoints, minCents: p.birthdayPerkMinCents })}`]));
 
+  const appCampaigns = await campaignsForCustomers(); // as campanhas do app moram em Lugares (saíram do início)
   const [restaurants, wallets, addresses] = await Promise.all([
     prisma.restaurant.findMany({
       where: { subscriptionStatus: 'ACTIVE', onboardedAt: { not: null }, listed: true },
@@ -114,6 +117,7 @@ export default async function LugaresPage({ searchParams }: { searchParams: Prom
         <h1 className="mt-5 text-2xl font-extrabold md:mt-0 md:text-3xl tracking-tight text-primary">Lugares</h1>
       </Reveal>
       {birthday && <div className="mb-4"><BirthdayBanner name={customer!.name.split(' ')[0]} places={perks} /></div>}
+      {appCampaigns.length > 0 && <div className="mb-4"><AppCampaignStrip campaigns={appCampaigns} /></div>}
       <PlacesExplorer birthdayToday={birthday} initialFilter={birthday && sp.filtro === 'aniversario' ? 'aniversario' : undefined} places={places} categories={CATEGORIES.map((c) => ({ value: c.value, label: c.label, hint: CATEGORY_HINT[c.value] }))} loggedIn={!!customer} savedAddresses={savedAddresses} />
     </main>
   );

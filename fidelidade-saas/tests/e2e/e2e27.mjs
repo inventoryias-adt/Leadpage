@@ -44,8 +44,8 @@ assert.equal(sql(`select title||'|'||kind||'|'||multiplier||'|'||array_to_string
 assert.ok(await o.locator('#campanhas >> text=Campanha do app').count() >= 1, 'aparece também na lista de campanhas do dono');
 console.log('3. dono adota: vira promoção dele (2x, terça e quinta, todos os clientes) OK');
 
-// 4. cliente vê no Início e abre a página com quem participa
-await c.reload();
+// 4. cliente vê em Lugares (as campanhas do app saíram do início) e abre a página com quem participa
+await c.goto(BASE + '/lugares');
 await c.waitForSelector('text=Campanhas do app');
 assert.ok(await c.locator('a:has-text("1 lugar participa")').count());
 await c.click('a:has-text("1 lugar participa")'); await c.waitForURL('**/campanhas/**');

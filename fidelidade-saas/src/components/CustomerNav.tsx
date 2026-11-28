@@ -92,9 +92,9 @@ export function CustomerNav({ unread = 0 }: { unread?: number }) {
     </header>
 
     {/* Celular: sino dos avisos no canto de cima e pílula flutuante embaixo, com as 3 abas e o nome de cada uma */}
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-30 flex justify-end px-4 pt-3 md:hidden">
+    <nav aria-label="Avisos" className="pointer-events-none fixed inset-x-0 top-0 z-30 flex justify-end px-4 pt-3 md:hidden">
       <Bell unread={unread} current={current} onPick={setPending} className="pointer-events-auto shadow-sm" />
-    </div>
+    </nav>
 
     <nav aria-label="Navegação principal" className="pointer-events-none md:hidden fixed inset-x-0 bottom-0 z-30 flex justify-center px-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="nav-float pointer-events-auto">

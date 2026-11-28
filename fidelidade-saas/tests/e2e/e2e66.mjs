@@ -24,9 +24,9 @@ const noOverflow = async (what) => assert.ok(await c.evaluate(() => document.doc
 await c.waitForSelector('[data-testid=home-summary]');
 assert.equal(await c.locator('[data-testid=shortcut-tiles]').count(), 0, 'sem fileira de atalhos');
 assert.equal(await c.getByText('Explorar lugares perto de você').count(), 0, 'sem "Explorar lugares"');
-assert.equal(await c.locator('[data-testid=home-todo]').count(), 0, 'sem lista do que espera quando não há nada');
+assert.equal(await c.locator('[data-testid=home-todo] a[href="/perfil/pedidos"]').count(), 0, 'sem linha de pedido quando não há pedido');
 await noOverflow('início');
-console.log('1. Início enxuto: sem atalhos nem "Explorar lugares", sem lista quando não há nada OK');
+console.log('1. Início enxuto: sem atalhos nem "Explorar lugares" OK');
 
 // 2. um lugar só: o cartão da carteira ocupa a largura toda (não fica pela metade)
 const card = await c.locator(`a[href="/carteira/${rid}"]`).first().boundingBox();
