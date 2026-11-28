@@ -34,24 +34,22 @@ const mk = async (view, mobile) => {
 const O = await mk({ width: 390, height: 844 }, true);
 await O.goto(BASE + '/login'); await O.fill('#email', 'ze@burger.com'); await O.fill('#password', 'senha-segura-1'); await O.click('button[type=submit]'); await O.waitForURL('**/dashboard');
 
-// 1. Início: o bloco de interações fica no alto, antes dos números, com as novidades à vista
-await O.waitForSelector('[data-testid=inbox-hub]');
+// 1. Mais: o bloco de interações fica no alto, com as novidades à vista
+await O.goto(BASE + '/dashboard/mais'); await O.waitForSelector('[data-testid=inbox-hub]');
 const hub = await O.locator('[data-testid=inbox-hub]').boundingBox();
-const kpi = await O.locator('[data-testid=kpi-faixa]').boundingBox();
-assert.ok(hub.y < kpi.y, 'bloco de interações vem antes dos números');
 assert.ok(hub.y + hub.height < 700, 'aparece na primeira tela do celular');
 assert.equal((await O.locator('[data-testid=chats-badge]').innerText()).trim(), '1');
 assert.match(await O.locator('[data-testid=reviews-shortcut]').innerText(), /★ 5,0/);
 assert.match(await O.locator('[data-testid=posts-shortcut]').innerText(), /1 foto/);
-await O.screenshot({ path: 'owner-inicio-hub.png' });
-console.log('1. Mensagens, Avaliações e Indicações ficam no alto do Início, com o número de novidades OK');
+await O.screenshot({ path: 'owner-mais-hub.png' });
+console.log('1. Mensagens, Avaliações e Fotos ficam no alto de Mais, com o número de novidades OK');
 
-// 2. telas internas têm "‹ Início" (e o chat, "‹ Mensagens")
-for (const [path, label] of [['/dashboard/mensagens', 'Início'], ['/dashboard/avaliacoes', 'Início'], ['/dashboard/indicacoes', 'Início'], ['/dashboard/clube', 'Início'], ['/dashboard/financeiro', 'Início']]) {
+// 2. telas internas têm "‹ Mais" (e o chat, "‹ Mensagens")
+for (const [path, label] of [['/dashboard/mensagens', 'Mais'], ['/dashboard/avaliacoes', 'Mais'], ['/dashboard/indicacoes', 'Mais'], ['/dashboard/clube', 'Mais'], ['/dashboard/financeiro', 'Mais']]) {
   await O.goto(BASE + path); await O.waitForSelector('[data-testid=owner-back]');
   assert.equal((await O.locator('[data-testid=owner-back]').first().innerText()).trim(), label, path);
 }
-await O.goto(BASE + '/dashboard/mensagens'); await O.click('[data-testid=owner-back]'); await O.waitForURL('**/dashboard');
+await O.goto(BASE + '/dashboard/mensagens'); await O.click('[data-testid=owner-back]'); await O.waitForURL('**/dashboard/mais');
 await O.goto(BASE + `/dashboard/mensagens/${lucas}`); await O.waitForSelector('[data-testid=owner-back]');
 assert.match(await O.locator('[data-testid=owner-back]').innerText(), /Mensagens/);
 await O.goto(BASE + '/dashboard/caixa'); assert.equal(await O.locator('[data-testid=owner-back]').count(), 0, 'telas da barra de baixo não têm voltar');

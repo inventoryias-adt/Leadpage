@@ -52,7 +52,7 @@ assert.equal(sql(`select count(*) from "ChatMessage" where sender='CUSTOMER'`), 
 console.log('3. cliente abre a conversa pelo lugar e envia a primeira mensagem OK');
 
 // 4. dono: bolinha no menu e na lista; abre, responde (Enter envia)
-await O.goto(BASE + '/dashboard'); await O.waitForSelector('[data-testid=chats-shortcut]');
+await O.goto(BASE + '/dashboard/mais'); await O.waitForSelector('[data-testid=chats-shortcut]');
 assert.match(await O.locator('[data-testid=chats-shortcut]').innerText(), /1 nova/);
 assert.match(await O.locator('[data-testid=nav-more]').innerText(), /1/, 'a bolinha das mensagens aparece no menu Mais');
 await O.click('[data-testid=nav-more]'); await O.waitForSelector('[data-testid=nav-more-menu]');

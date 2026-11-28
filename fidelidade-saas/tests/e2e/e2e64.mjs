@@ -67,7 +67,9 @@ console.log('4. cliente pega o cupom e não consegue pegar de novo OK');
 const code = sql(`select code from "Redemption" where "customerId"='${lucas}' and "restaurantId"='${rid}' and status='PENDING' order by "createdAt" desc limit 1`);
 await O.goto(BASE + `/dashboard/resgates?codigo=${code}`); await O.waitForSelector('[data-testid=codigo-valido]');
 assert.match(await O.locator('[data-testid=codigo-valido]').innerText(), /Sobremesa da casa/);
-await O.click('button:has-text("Entregar prêmio e dar baixa")'); await O.waitForTimeout(1200);
+await O.click('button:has-text("Entregar prêmio e dar baixa")');
+// espera a baixa gravar (até 20 s): uma pausa fixa corria contra o servidor de desenvolvimento, que recompila depois de cada reinício
+for (let i = 0; i < 40 && sql(`select status from "Redemption" where code='${code}'`) !== 'USED'; i++) await O.waitForTimeout(500);
 assert.equal(sql(`select status from "Redemption" where code='${code}'`), 'USED');
 console.log('5. dono valida o código e dá baixa OK');
 

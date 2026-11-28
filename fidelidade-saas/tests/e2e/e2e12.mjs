@@ -13,6 +13,7 @@ await ctx.addInitScript(()=>localStorage.setItem('fz_intro_v1','1'));
 const o = await ctx.newPage(); o.on('pageerror',e=>console.log('PAGEERROR',e.message));
 await o.goto(BASE+'/login'); await wait(o,1500);
 await o.fill('#email','ze@burger.com'); await o.fill('#password','senha-segura-1'); await o.click('button[type=submit]'); await o.waitForURL('**/dashboard');
+await o.goto(BASE+'/dashboard/resultados');
 await wait(o,1500);
 
 // 1. início do restaurante usa o gráfico de área padrão (linha), com dica imediata

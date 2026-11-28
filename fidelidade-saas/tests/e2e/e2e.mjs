@@ -167,7 +167,7 @@ assert.equal(sql(`select status from "Redemption"`), 'USED');
 console.log('8. validação no balcão OK');
 
 // ---------- Dono vê clientes e histórico
-await r.goto(BASE + '/dashboard');
+await r.goto(BASE + '/dashboard/resultados');
 await r.click('text=Clientes na carteira');
 await r.waitForURL('**/dashboard/clientes');
 await r.waitForSelector('text=Lucas Silva');
@@ -185,14 +185,14 @@ await r.waitForSelector('text=+1.650');
 await r.waitForSelector('text=Sobremesa grátis');
 await r.waitForSelector('text=Entregue');
 await shot(r, 'cliente-detalhe');
-await r.goto(BASE + '/dashboard');
+await r.goto(BASE + '/dashboard/resultados');
 await r.click('[data-testid=kpi-faixa] a:has-text("Pontos emitidos")');
 await r.waitForURL('**/dashboard/pontos');
 await r.waitForSelector('text=Quem recebeu pontos');
 await r.waitForSelector('a:has-text("Lucas Silva")');
 await r.waitForSelector('text=+1.650');
 await shot(r, 'pontos');
-await r.goto(BASE + '/dashboard');
+await r.goto(BASE + '/dashboard/resultados');
 await r.click('[data-testid=kpi-faixa] a:has-text("a entregar")');
 await r.waitForSelector('[data-testid=resgates-resumo]:has-text("1 resgate")');
 await r.waitForSelector('[data-testid=resgates-resumo]:has-text("500 pts usados")');

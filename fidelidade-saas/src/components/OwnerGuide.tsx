@@ -115,7 +115,7 @@ const STEPS: Step[] = [
     id: 'pronto',
     icon: 'check',
     title: 'Tudo pronto!',
-    text: 'Agora é só pontuar. Acompanhe clientes, pontos e resgates no Início do painel. Você pode reabrir este guia a qualquer momento no botão “Guia”, no topo.',
+    text: 'Agora é só pontuar. Acompanhe clientes, pontos e resgates em Hoje e em Resultados. Você pode reabrir este guia a qualquer momento no botão “Guia”, no topo.',
   },
 ];
 

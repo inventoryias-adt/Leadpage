@@ -27,19 +27,19 @@ await ctx.addInitScript(() => { localStorage.setItem('fz_intro_v1', '1'); localS
 const o = await ctx.newPage(); o.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await o.goto(BASE + '/login'); await o.fill('#email', 'ze@burger.com'); await o.fill('#password', 'senha-segura-1'); await o.click('button[type=submit]'); await o.waitForURL('**/dashboard');
 
-// 1. Início: avaliação e indicação novas aparecem como novidade; abrir a tela zera
-await o.waitForSelector('[data-testid=inbox-hub]');
+// 1. Mais: avaliação e indicação novas aparecem como novidade; abrir a tela zera
+await o.goto(BASE + '/dashboard/mais'); await o.waitForSelector('[data-testid=inbox-hub]');
 assert.match(await o.locator('[data-testid=reviews-shortcut]').innerText(), /1 nova/);
 assert.match(await o.locator('[data-testid=posts-shortcut]').innerText(), /1 nova/);
 await o.click('[data-testid=reviews-shortcut]'); await o.waitForURL('**/dashboard/avaliacoes');
 await o.waitForSelector('[data-testid=review-new]');
-await o.click('[data-testid=owner-back]'); await o.waitForURL('**/dashboard');
+await o.click('[data-testid=owner-back]'); await o.waitForURL('**/dashboard/mais');
 await o.waitForSelector('[data-testid=inbox-hub]');
 assert.doesNotMatch(await o.locator('[data-testid=reviews-shortcut]').innerText(), /nova/);
 assert.match(await o.locator('[data-testid=posts-shortcut]').innerText(), /1 nova/, 'a das fotos continua até abrir as fotos');
 await o.click('[data-testid=posts-shortcut]'); await o.waitForURL('**/dashboard/indicacoes');
 await o.waitForSelector('[data-testid=post-new]');
-await o.goto(BASE + '/dashboard'); await o.waitForSelector('[data-testid=inbox-hub]');
+await o.goto(BASE + '/dashboard/mais'); await o.waitForSelector('[data-testid=inbox-hub]');
 assert.doesNotMatch(await o.locator('[data-testid=posts-shortcut]').innerText(), /nova/);
 assert.equal(await o.locator('[data-testid=inbox-hub] .bg-rose-500').count(), 0, 'sem bolinhas vermelhas depois de ver tudo');
 console.log('1. a novidade de Avaliações e Indicações some do Início depois que o dono abre a tela OK');

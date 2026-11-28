@@ -39,8 +39,8 @@ console.log('0b. campos do painel, inclusive os que abrem depois, sem histórico
 // ---- painel
 // quem sumiu: última compra há 40 dias
 sql(`update "Claim" set "redeemedAt"=now()-interval '40 days' where "customerId"=(select id from "Customer" where cpf='52998224725') and "redeemedAt" is not null`);
-await o.goto(BASE+'/dashboard'); await wait(o,2500);
-await o.waitForSelector('h1:has-text("Painel")');
+await o.goto(BASE+'/dashboard/resultados'); await wait(o,2500);
+await o.waitForSelector('h1:has-text("Resultados")');
 await o.waitForSelector('text=Vendas lançadas'); await o.waitForSelector('text=Ticket médio'); await o.waitForSelector('text=Taxa de retorno'); await o.waitForSelector('text=Pontos em circulação');
 await o.locator('[aria-label="Vendas lançadas por dia"]').or(o.getByText('Sem compras neste período')).first().waitFor();
 await o.waitForSelector('[aria-label^="Compras por dia da semana"]');
@@ -50,9 +50,9 @@ const wa = await o.locator('a:has-text("Chamar")').first().getAttribute('href');
 assert.match(wa,/^https:\/\/wa\.me\/55\d{10,11}\?text=/);
 await o.screenshot({path:'painel-desk.png', fullPage:true});
 console.log('1. painel com KPIs, gráficos, mapa de horários, ideias e reconquista OK');
-await o.click('nav[aria-label="Período"] >> text=7 dias'); await o.waitForURL('**/dashboard?dias=7');
+await o.click('nav[aria-label="Período"] >> text=7 dias'); await o.waitForURL('**/dashboard/resultados?dias=7');
 await o.waitForSelector('text=nos últimos 7 dias'); 
-await o.click('nav[aria-label="Período"] >> text=90 dias'); await o.waitForURL('**/dashboard?dias=90');
+await o.click('nav[aria-label="Período"] >> text=90 dias'); await o.waitForURL('**/dashboard/resultados?dias=90');
 console.log('2. seletor de período OK');
 
 // ---- clientes por grupo

@@ -12,7 +12,8 @@ const c = await b.newContext({ viewport: { width: 1200, height: 900 } });
 const p = await c.newPage(); p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await p.goto(BASE + '/login'); await p.fill('#email', 'ze@burger.com'); await p.fill('#password', 'senha-segura-1'); await p.click('button[type=submit]'); await p.waitForURL('**/dashboard**');
 await p.goto(BASE + '/dashboard/configuracoes?etapa=negocio'); await p.waitForSelector('#i-cat'); await p.waitForTimeout(1500);
-const agendaTab = () => p.locator('nav a[href="/dashboard/agenda"]:visible').count();
+// A Agenda mora no menu "Mais": abre o menu, conta o link e fecha com Esc.
+const agendaTab = async () => { await p.click('[data-testid=nav-more]'); await p.waitForSelector('[data-testid=nav-more-menu]'); const n = await p.locator('[data-testid=nav-more-menu] a[href="/dashboard/agenda"]').count(); await p.keyboard.press('Escape'); await p.waitForSelector('[data-testid=nav-more-menu]', { state: 'detached' }); return n; };
 assert.equal(await agendaTab(), 0, 'sem serviços e sem categoria de atendimento, a aba não aparece');
 assert.equal(await p.locator('text=Esse tipo de negócio costuma atender com hora marcada').count(), 0);
 
@@ -20,7 +21,9 @@ assert.equal(await p.locator('text=Esse tipo de negócio costuma atender com hor
 await p.selectOption('#i-cat', 'barbearia');
 await p.waitForSelector('text=✓ Categoria salva');
 await p.waitForSelector('text=Esse tipo de negócio costuma atender com hora marcada');
-await p.waitForFunction(() => document.querySelectorAll('nav a[href="/dashboard/agenda"]').length > 0, null, { timeout: 8000 });
+await p.click('[data-testid=nav-more]');
+await p.waitForFunction(() => document.querySelectorAll('[data-testid=nav-more-menu] a[href="/dashboard/agenda"]').length > 0, null, { timeout: 8000 });
+await p.keyboard.press('Escape');
 console.log('1. barbearia: aviso ao lado da categoria e aba Agenda liberada no menu OK');
 
 // 2. o link abre a seção da agenda já aberta; a página da agenda orienta cadastrar serviço
@@ -42,7 +45,7 @@ await p.goto(BASE + '/dashboard/configuracoes?etapa=negocio'); await p.waitForSe
 await p.waitForTimeout(1200);
 await p.selectOption('#i-cat', 'pizza'); await p.waitForSelector('text=✓ Categoria salva');
 assert.equal(await p.locator('text=Esse tipo de negócio costuma atender com hora marcada').count(), 0);
-assert.ok(await p.locator('nav a[href="/dashboard/agenda"]').count(), 'com serviço cadastrado (o padrão), a aba continua');
+assert.ok(await agendaTab(), 'com serviço cadastrado (o padrão), a Agenda continua no menu');
 console.log('4. pizza: o aviso some; a aba continua porque já há um serviço cadastrado OK');
 await b.close();
 console.log('ALL OK (categoria libera a agenda)');
