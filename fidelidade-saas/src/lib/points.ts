@@ -77,6 +77,12 @@ export function startOfMonthBR(now: Date = new Date()): Date {
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1, 3, 0, 0));
 }
 
+/** Início do dia corrente em America/Sao_Paulo (UTC−3), como Date UTC. */
+export function startOfDayBR(now: Date = new Date()): Date {
+  const local = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 3, 0, 0));
+}
+
 const MONTHS_PT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /** Intervalo [start, end) de um mês em Brasília, a partir de "YYYY-MM" (padrão: mês atual), com navegação. */

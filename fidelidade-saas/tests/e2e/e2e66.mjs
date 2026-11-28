@@ -1,4 +1,4 @@
-// Início e Perfil do cliente redesenhados: atalhos em fileira no fim do Início (com número quando há algo esperando), lista agrupada no
+// Início e Perfil do cliente redesenhados: Início enxuto (saldo, linhas do que espera por você e carteiras), lista agrupada no
 // Perfil, cartão da carteira em largura total quando há um lugar só; Agendar sem dia escolhido abre no primeiro dia com vaga.
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
@@ -20,33 +20,27 @@ const c = await ctx.newPage(); c.on('pageerror', (e) => console.log('PAGEERROR',
 await c.goto(BASE + '/entrar'); await c.fill('#c-email', 'solo@teste.com'); await c.fill('#c-password', 'senha-cliente-1'); await c.click('button[type=submit]'); await c.waitForURL('**/carteira**');
 const noOverflow = async (what) => assert.ok(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${what}: sem rolagem lateral`);
 
-// 1. Início: os atalhos ficam depois de "Explorar lugares", em uma fileira de quatro
-await c.waitForSelector('[data-testid=shortcut-tiles]');
-const tiles = await c.locator('[data-testid=shortcut-tiles] a').evaluateAll((els) => els.map((e) => ({ href: e.getAttribute('href'), top: Math.round(e.getBoundingClientRect().top) })));
-assert.deepEqual(tiles.map((t) => t.href), ['/perfil/pontos', '/perfil/premios', '/perfil/pedidos', '/perfil/agendamentos']);
-assert.equal(new Set(tiles.map((t) => t.top)).size, 1, 'os quatro na mesma linha');
-const order = await c.evaluate(() => {
-  const y = (el) => el.getBoundingClientRect().top + window.scrollY;
-  return [[...document.querySelectorAll('a')].find((a) => a.textContent.includes('Explorar lugares perto de você')), document.querySelector('[data-testid=shortcut-tiles]')].map(y);
-});
-assert.ok(order[0] < order[1], 'atalhos depois de Explorar lugares');
+// 1. Início ("Meus pontos") enxuto: saldo e carteiras; sem fileira de atalhos nem "Explorar lugares" (as abas já levam a Lugares e Perfil)
+await c.waitForSelector('[data-testid=home-summary]');
+assert.equal(await c.locator('[data-testid=shortcut-tiles]').count(), 0, 'sem fileira de atalhos');
+assert.equal(await c.getByText('Explorar lugares perto de você').count(), 0, 'sem "Explorar lugares"');
+assert.equal(await c.locator('[data-testid=home-todo]').count(), 0, 'sem lista do que espera quando não há nada');
 await noOverflow('início');
-console.log('1. Início: atalhos em fileira depois de "Explorar lugares" OK');
+console.log('1. Início enxuto: sem atalhos nem "Explorar lugares", sem lista quando não há nada OK');
 
 // 2. um lugar só: o cartão da carteira ocupa a largura toda (não fica pela metade)
 const card = await c.locator(`a[href="/carteira/${rid}"]`).first().boundingBox();
 assert.ok(card.width > 390 * 0.8, `cartão com largura total (${card.width})`);
 console.log('2. carteira única em largura total OK');
 
-// 3. números nos atalhos: cupom a retirar e horário marcado
+// 3. o que espera por você: cupom a retirar aparece como uma linha só (e some quando não há)
 const rewardId = sql(`select id from "Reward" where "restaurantId"='${rid}' and not "birthdayOnly" order by "pointsCost" limit 1`);
 const wallet = sql(`select id from "Wallet" where "customerId"='${solo}'`);
 sql(`insert into "Redemption"(id,"restaurantId","customerId","walletId","rewardId","rewardName","pointsCost",code,status) values (gen_random_uuid()::text,'${rid}','${solo}','${wallet}','${rewardId}','Teste e66',0,'E66TST','PENDING')`);
-await c.goto(BASE + '/carteira'); await c.waitForSelector('[data-testid=shortcut-tiles]');
-assert.match(await c.locator('[data-testid=shortcut-tiles] a[href="/perfil/premios"]').innerText(), /Prêmios/);
-assert.equal(await c.locator('[data-testid=shortcut-tiles] a[href="/perfil/premios"] [aria-label$="esperando"]').innerText(), '1');
-assert.equal(await c.locator('[data-testid=shortcut-tiles] a[href="/perfil/pontos"] [aria-label$="esperando"]').count(), 0, 'sem número onde não há nada');
-console.log('3. número no atalho de prêmios (1 cupom a retirar) e nada nos demais OK');
+await c.goto(BASE + '/carteira'); await c.waitForSelector('[data-testid=home-todo]');
+assert.match(await c.locator('[data-testid=home-todo] a[href="/perfil/premios?aba=retirar"]').innerText(), /1 cupom para retirar/);
+assert.equal(await c.locator('[data-testid=home-todo] a[href="/perfil/pedidos"]').count(), 0, 'sem linha onde não há nada');
+console.log('3. "1 cupom para retirar" aparece em uma linha, e só o que espera por você OK');
 
 // 4. Perfil: lista agrupada com título, frase e seta; um clique leva à tela
 await c.goto(BASE + '/perfil'); await c.waitForSelector('[data-testid=shortcut-groups]');

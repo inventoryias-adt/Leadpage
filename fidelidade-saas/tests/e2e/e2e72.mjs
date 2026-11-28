@@ -42,7 +42,7 @@ const text = async (sel) => (await O.locator(sel).innerText()).replace(/\s+/g, '
 const go = async (m) => { await O.goto(BASE + `/dashboard/financeiro?mes=${m}`); await O.waitForSelector('[data-testid=finance-kpis]'); };
 
 // 1. atalho no Início e totais do mês (agenda 45+80, caixa 120 sem repetir o agendamento ligado, pedidos 25, gorjeta 100)
-await O.waitForSelector('[data-testid=finance-shortcut]'); await O.click('[data-testid=finance-shortcut]'); await O.waitForURL('**/dashboard/financeiro');
+await O.goto(BASE + '/dashboard/mais'); await O.waitForSelector('[data-testid=finance-shortcut]'); await O.click('[data-testid=finance-shortcut]'); await O.waitForURL('**/dashboard/financeiro');
 await go(M);
 assert.match(await text('[data-testid=month-label]'), /março de 2025/i);
 assert.match(await text('[data-testid=kpi-in]'), /R\$ 370,00/);

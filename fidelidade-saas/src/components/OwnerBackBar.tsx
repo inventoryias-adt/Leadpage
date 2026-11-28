@@ -6,18 +6,19 @@ import { Icon } from './Icons';
 
 /** Telas do painel que não estão na barra de baixo e não têm botão de voltar próprio: para onde cada uma volta. */
 const BACK: Record<string, [string, string]> = {
-  '/dashboard/mensagens': ['/dashboard', 'Início'],
-  '/dashboard/avaliacoes': ['/dashboard', 'Início'],
-  '/dashboard/indicacoes': ['/dashboard', 'Início'],
-  '/dashboard/clube': ['/dashboard', 'Início'],
-  '/dashboard/financeiro': ['/dashboard', 'Início'],
-  '/dashboard/horarios': ['/dashboard', 'Início'],
-  '/dashboard/pontos': ['/dashboard', 'Início'],
-  '/dashboard/vendas': ['/dashboard', 'Início'],
+  '/dashboard/mensagens': ['/dashboard/mais', 'Mais'],
+  '/dashboard/avaliacoes': ['/dashboard/mais', 'Mais'],
+  '/dashboard/indicacoes': ['/dashboard/mais', 'Mais'],
+  '/dashboard/clube': ['/dashboard/mais', 'Mais'],
+  '/dashboard/financeiro': ['/dashboard/mais', 'Mais'],
+  '/dashboard/horarios': ['/dashboard/mais', 'Mais'],
+  '/dashboard/resultados': ['/dashboard', 'Hoje'],
+  '/dashboard/pontos': ['/dashboard/resultados', 'Resultados'],
+  '/dashboard/vendas': ['/dashboard/resultados', 'Resultados'],
   '/dashboard/cardapio': ['/dashboard/pedidos', 'Pedidos'],
 };
 
-/** "‹ Início" no alto das telas internas do painel, para o gestor saber que dá para voltar. */
+/** "‹ Mais" (ou "‹ Hoje") no alto das telas internas do painel, para o gestor saber que dá para voltar. */
 export function OwnerBackBar() {
   const to = BACK[usePathname().replace(/\/$/, '')];
   if (!to) return null;

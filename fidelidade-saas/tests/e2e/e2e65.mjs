@@ -29,7 +29,7 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 await ctx.addInitScript(() => { localStorage.setItem('fz_intro_v1', '1'); localStorage.setItem('fz_install_intro_v1', '1'); try { sessionStorage.setItem('fz_splash', '1'); } catch {} });
 const O = await ctx.newPage(); O.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await O.goto(BASE + '/login'); await O.fill('#email', 'ze@burger.com'); await O.fill('#password', 'senha-segura-1'); await O.click('button[type=submit]'); await O.waitForURL('**/dashboard');
-await O.goto(BASE + '/dashboard?dias=7'); await O.waitForSelector('[data-testid=area-point-5]');
+await O.goto(BASE + '/dashboard/resultados?dias=7'); await O.waitForSelector('[data-testid=area-point-5]');
 
 // o mapa rola para o lado no celular: leva a célula até a vista e espera a rolagem parar antes de tocar
 // No painel as células do mapa são pequenas (cabem sem rolar para o lado) e o gráfico acima ainda muda de altura ao carregar: o clique
@@ -87,7 +87,7 @@ assert.match(await O.locator('[data-testid=slot-tips]').innerText(), /Ninguém c
 console.log('6. horário sem compras sugere campanha OK');
 
 // 7. "Abrir tela cheia" das vendas: só os dados de vendas, com o dia a dia em lista; tocar numa linha abre o detalhe
-await O.goto(BASE + '/dashboard?dias=7'); await O.waitForSelector('[data-testid=open-vendas]');
+await O.goto(BASE + '/dashboard/resultados?dias=7'); await O.waitForSelector('[data-testid=open-vendas]');
 await O.click('[data-testid=open-vendas]'); await O.waitForURL('**/dashboard/vendas**');
 await O.waitForSelector('[data-testid=day-list]');
 assert.equal(await O.locator('[data-testid=day-list] li').count(), 7, 'uma linha por dia do período');
@@ -101,7 +101,7 @@ assert.equal(await O.locator('[data-testid=day-list] li').count(), 30);
 console.log('7. tela cheia das vendas: resumo, gráfico, dia a dia e detalhe ao tocar OK');
 
 // 8. "Abrir tela cheia" dos horários: melhores horários e mapa em células grandes
-await O.goto(BASE + '/dashboard'); await O.waitForSelector('[data-testid=open-horarios]');
+await O.goto(BASE + '/dashboard/resultados'); await O.waitForSelector('[data-testid=open-horarios]');
 await O.click('[data-testid=open-horarios]'); await O.waitForURL('**/dashboard/horarios');
 await O.waitForSelector('[data-testid=peak-grid]');
 assert.ok(await O.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'horários sem rolagem lateral');

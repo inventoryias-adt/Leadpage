@@ -412,7 +412,7 @@ main h1:not([data-h1]) + p {
   }
   /* Barra de abas flutuante do celular: pílula branca só com ícones; a aba ativa é uma pílula na cor de ação. */
   .nav-float {
-    @apply relative grid w-full max-w-xs grid-cols-5 items-center gap-1 rounded-full bg-white p-1.5;
+    @apply relative grid w-full max-w-xs grid-cols-3 items-center gap-1 rounded-full bg-white p-1.5;
     border: 1px solid rgba(18, 36, 28, 0.08);
     box-shadow: 0 2px 14px rgba(18, 36, 28, 0.08);
   }
@@ -423,7 +423,7 @@ main h1:not([data-h1]) + p {
     box-shadow: 0 2px 14px rgba(18, 36, 28, 0.08);
   }
   .nav-float-item {
-    @apply relative mx-auto flex h-12 w-full max-w-[3.75rem] items-center justify-center rounded-full text-slate-700;
+    @apply relative mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-slate-700;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   /* Botão de Indicações (câmera): círculo na cor de ação que salta para fora da pílula, no meio da barra. */

@@ -33,7 +33,7 @@ const until = async (fn, what) => { for (let i = 0; i < 80; i++) { if (fn()) ret
 const flat = async (loc) => (await loc.innerText()).replace(/\s+/g, ' ');
 
 // 1. dono cria o plano; sem serviço marcado é recusado
-await O.waitForSelector('[data-testid=club-shortcut]'); await O.click('[data-testid=club-shortcut]'); await O.waitForURL('**/dashboard/clube');
+await O.goto(BASE + '/dashboard/mais'); await O.waitForSelector('[data-testid=club-shortcut]'); await O.click('[data-testid=club-shortcut]'); await O.waitForURL('**/dashboard/clube');
 await O.waitForSelector('[data-testid=plan-form]');
 await O.fill('[data-testid=plan-form] [data-testid=plan-name]', 'Clube do Corte'); await O.fill('[data-testid=plan-form] [data-testid=plan-price]', '120,00');
 await O.click('[data-testid=plan-form] [data-testid=plan-save]'); await O.waitForSelector('text=pelo menos um serviço');

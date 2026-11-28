@@ -66,7 +66,7 @@ await C.goto(BASE + `/lugar/${rid}/agendar`);
 console.log('4. 3 avaliações: nota 4,0 (3) no lugar e na lista, com ordenação OK');
 
 // 5. o dono vê as avaliações, a média por atendente, responde e denuncia
-await O.goto(BASE + '/dashboard'); await O.waitForSelector('[data-testid=reviews-shortcut]');
+await O.goto(BASE + '/dashboard/mais'); await O.waitForSelector('[data-testid=reviews-shortcut]');
 assert.match(await O.locator('[data-testid=reviews-shortcut]').innerText(), /4,0/);
 await O.click('[data-testid=reviews-shortcut]'); await O.waitForSelector('[data-testid=owner-review]');
 assert.equal(await O.locator('[data-testid=owner-review]').count(), 3);

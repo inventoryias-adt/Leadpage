@@ -1,15 +1,11 @@
 import Link from 'next/link';
-import { AppCampaignStrip } from '@/components/AppCampaignStrip';
 import { BirthdayBanner } from '@/components/BirthdayBanner';
 import { Brand } from '@/components/Brand';
 import { Icon } from '@/components/Icons';
-import { IndicacoesShelf } from '@/components/IndicacoesShelf';
 import { Reveal } from '@/components/Reveal';
 import { IntroSlides } from '@/components/IntroSlides';
 import { NextBookingCard } from '@/components/NextBookingCard';
-import { ShortcutTiles } from '@/components/Shortcuts';
-import { PlaceAvatar, RewardImage } from '@/components/Visual';
-import { campaignsForCustomers } from '@/lib/app-campaigns-db';
+import { PlaceAvatar } from '@/components/Visual';
 import { isBirthdayToday } from '@/lib/birthday-perk';
 import { perkPlaces } from '@/lib/birthday-perk-db';
 import { prisma } from '@/lib/db';
@@ -21,7 +17,7 @@ import { agoText } from '@/lib/interaction-approval';
 import { formatPoints, startOfMonthBR } from '@/lib/points';
 import { requireCustomer } from '@/lib/session';
 
-export const metadata = { title: 'Início' };
+export const metadata = { title: 'Meus pontos' };
 export const dynamic = 'force-dynamic';
 
 export default async function CarteiraPage() {
@@ -29,7 +25,7 @@ export default async function CarteiraPage() {
 
   const birthday = isBirthdayToday(customer);
   const perks = birthday ? await perkPlaces() : [];
-  const [wallets, vouchers, affordable, nextBooking, appCampaigns, upcomingBookings, openOrders] = await Promise.all([
+  const [wallets, vouchers, affordable, nextBooking, openOrders] = await Promise.all([
     prisma.wallet.findMany({
       where: { customerId: customer.id },
       include: { restaurant: { select: { id: true, name: true, logoImageId: true, subscriptionStatus: true, category: true, categoryOther: true, units: { where: { active: true }, select: { openingSchedule: true } } } } },
@@ -42,8 +38,6 @@ export default async function CarteiraPage() {
       orderBy: { startsAt: 'asc' },
       include: { restaurant: { select: { name: true } }, resource: { select: { name: true } } },
     }),
-    campaignsForCustomers(),
-    prisma.booking.count({ where: { customerId: customer.id, status: { in: ['PENDING', 'CONFIRMED'] }, endsAt: { gt: new Date() } } }),
     prisma.order.count({ where: { customerId: customer.id, status: { in: ['RECEIVED', 'PREPARING', 'READY'] } } }),
   ]);
   // Próximo prêmio de cada lugar: o mais barato que ainda não dá para resgatar (para mostrar "faltam N pontos").
@@ -96,16 +90,24 @@ export default async function CarteiraPage() {
               </span>
               <span className="chip-ouro shrink-0">+{formatPoints(earnedMonth?._sum.points ?? 0)} no mês</span>
             </Link>
-            {[
-              { href: '/perfil/premios?aba=disponiveis', icon: 'gift' as const, n: affordable.length, label: affordable.length === 1 ? 'Prêmio ao alcance' : 'Prêmios ao alcance' },
-              { href: '/perfil/premios?aba=retirar', icon: 'receipt' as const, n: vouchers.length, label: vouchers.length === 1 ? 'Cupom a retirar' : 'Cupons a retirar' },
-            ].map((t) => (
-              <Link key={t.label} href={t.href} className="glass-panel card-link flex items-center gap-3 !rounded-[20px] p-3.5">
-                <span className="icon-tile"><Icon name={t.icon} size={20} /></span>
-                <span><span className="block text-2xl font-extrabold leading-none text-primary">{t.n}</span><span className="block text-xs font-semibold text-slate-500">{t.label}</span></span>
-              </Link>
-            ))}
           </section>
+          {(affordable.length > 0 || vouchers.length > 0 || openOrders > 0) && (
+            <ul className="glass-panel mt-3 divide-y divide-slate-100 !rounded-[20px]" aria-label="O que está esperando por você" data-testid="home-todo">
+              {[
+                { href: '/perfil/premios?aba=disponiveis', icon: 'gift' as const, n: affordable.length, one: 'prêmio ao seu alcance', many: 'prêmios ao seu alcance' },
+                { href: '/perfil/premios?aba=retirar', icon: 'receipt' as const, n: vouchers.length, one: 'cupom para retirar', many: 'cupons para retirar' },
+                { href: '/perfil/pedidos', icon: 'bag' as const, n: openOrders, one: 'pedido em andamento', many: 'pedidos em andamento' },
+              ].filter((t) => t.n > 0).map((t) => (
+                <li key={t.href}>
+                  <Link href={t.href} className="card-link flex items-center gap-3 px-4 py-3">
+                    <span className="icon-tile"><Icon name={t.icon} size={20} /></span>
+                    <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">{t.n} {t.n === 1 ? t.one : t.many}</span>
+                    <Icon name="chevron" size={18} className="text-slate-400" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </Reveal>
       )}
 
@@ -158,33 +160,6 @@ export default async function CarteiraPage() {
 
       {nextBooking && <Reveal from="left"><NextBookingCard booking={nextBooking} /></Reveal>}
 
-      {affordable.length > 0 && (
-        <Reveal from="bottom">
-          <section aria-labelledby="alcance">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="alcance" className="text-xs font-bold uppercase tracking-wider text-slate-500">Prêmios ao seu alcance</h2>
-              <Link href="/perfil/premios?aba=disponiveis" className="text-xs font-bold text-acao-600">Ver todos</Link>
-            </div>
-            <ul className="glass-panel divide-y divide-slate-100 !rounded-[20px]">
-              {affordable.slice(0, 3).map((r) => (
-                <li key={r.id}>
-                  <Link href={`/lugar/${r.place.id}/premios`} className="card-link flex items-center gap-3 px-4 py-3">
-                    <RewardImage src={imageUrl(r.imageId)} name={r.name} className="h-12 w-12 shrink-0 rounded-xl" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold text-slate-800">{r.name}</span>
-                      <span className="block truncate text-xs text-slate-500">{r.place.name}</span>
-                    </span>
-                    <span className="chip-ouro shrink-0">{formatPoints(r.pointsCost)} pts</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </Reveal>
-      )}
-
-      {appCampaigns.length > 0 && <Reveal from="right"><AppCampaignStrip campaigns={appCampaigns} /></Reveal>}
-
       {recent.length > 0 && (
         <Reveal from="bottom">
           <section aria-labelledby="atividade-recente">
@@ -210,29 +185,6 @@ export default async function CarteiraPage() {
         </Reveal>
       )}
 
-      <Reveal from="bottom"><IndicacoesShelf customerId={customer.id} hasWallets={wallets.length > 0} /></Reveal>
-
-      <Reveal from="zoom">
-      <Link href="/lugares" className="glass-panel-sm card-link flex items-center gap-3 !rounded-full px-5 py-3">
-        <Icon name="compass" size={20} className="shrink-0 text-acao-600" />
-        <span className="min-w-0 flex-1 text-sm font-bold text-slate-800">Explorar lugares perto de você</span>
-        <Icon name="chevron" size={18} className="text-slate-400" />
-      </Link>
-      </Reveal>
-
-      <Reveal from="bottom">
-        <section aria-labelledby="atalhos-inicio">
-          <h2 id="atalhos-inicio" className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Atalhos</h2>
-          <ShortcutTiles
-            items={[
-              { href: '/perfil/pontos', icon: 'receipt', label: 'Histórico' },
-              { href: '/perfil/premios', icon: 'gift', label: 'Prêmios', count: vouchers.length },
-              { href: '/perfil/pedidos', icon: 'bag', label: 'Pedidos', count: openOrders },
-              { href: '/perfil/agendamentos', icon: 'clock', label: 'Horários', count: upcomingBookings },
-            ]}
-          />
-        </section>
-      </Reveal>
     </main>
   );
 }

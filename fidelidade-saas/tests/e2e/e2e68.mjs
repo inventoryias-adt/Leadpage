@@ -1,4 +1,4 @@
-// Indicações: botão "+" no meio da barra do celular (center FAB); o cliente posta foto + nota + comentário de um lugar onde tem carteira,
+// Indicações: pelo Perfil (a câmera saiu da barra do celular); o cliente posta foto + nota + comentário de um lugar onde tem carteira,
 // vê no feed, curte, denuncia a de outra pessoa e apaga a própria; sem carteira não indica; Instagram no Perfil.
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
@@ -27,24 +27,23 @@ const c = await ctx.newPage(); c.on('pageerror', (e) => console.log('PAGEERROR',
 await c.goto(BASE + '/entrar'); await c.fill('#c-email', 'lucas@teste.com'); await c.fill('#c-password', 'senha-cliente-1'); await c.click('button[type=submit]'); await c.waitForURL('**/carteira**');
 const noOverflow = async (what) => assert.ok(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${what}: sem rolagem lateral`);
 
-// 1. barra flutuante só com ícones: cinco abas iguais, a de Indicações (câmera) no meio, e o nome de cada uma para leitor de tela
-await c.waitForSelector('[data-testid=fab-indicar]');
-const nav = await c.locator('nav[aria-label="Navegação principal"].md\\:hidden').boundingBox();
-const mid = await c.locator('[data-testid=fab-indicar]').boundingBox();
-assert.ok(Math.abs(mid.x + mid.width / 2 - (nav.x + nav.width / 2)) < 8, 'a aba do meio fica no meio da barra');
+// 1. barra flutuante: três abas com nome (Meus pontos, Lugares, Perfil) e o sino dos avisos no canto de cima
+await c.waitForSelector('[data-testid=bell]:visible');
 const itens = c.locator('nav[aria-label="Navegação principal"].md\\:hidden a');
-assert.equal(await itens.count(), 5, 'cinco abas');
-assert.deepEqual(await itens.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), ['Início', 'Lugares', 'Indicações', 'Avisos', 'Perfil']);
-const vis = await itens.evaluateAll((els) => els.map((e) => Array.from(e.querySelectorAll('span')).some((s) => s.classList.contains('sr-only')) ));
-assert.ok(vis.every(Boolean), 'o texto de cada aba fica só para leitor de tela');
-console.log('1. barra flutuante só com ícones, câmera no meio, nomes para leitor de tela OK');
+assert.equal(await itens.count(), 3, 'três abas');
+assert.deepEqual(await itens.evaluateAll((els) => els.map((e) => e.textContent.trim())), ['Meus pontos', 'Lugares', 'Perfil']);
+const bell = c.locator('[data-testid=bell]:visible').first();
+assert.equal(await bell.getAttribute('aria-label'), 'Avisos');
+assert.equal(await bell.getAttribute('href'), '/avisos');
+assert.equal(await c.locator('[data-testid=fab-indicar]').count(), 0, 'a câmera saiu da barra');
+console.log('1. barra com três abas e o sino dos avisos no topo OK');
 
-// 2. o "+" abre a lista de indicações; o botão "Indicar" abre a nova indicação; sem foto e sem nota não publica
-await c.click('[data-testid=fab-indicar]'); await c.waitForURL('**/indicacoes'); await c.waitForSelector('[data-testid=nova-indicacao]');
-assert.equal(await c.locator('[data-testid=new-post-form]').count(), 0, 'o "+" abre a lista de indicações, não o formulário');
+// 2. Perfil > Minhas indicações abre a lista; o botão "Indicar" abre a nova indicação; sem foto e sem nota não publica
+await c.goto(BASE + '/perfil'); await c.click('[data-testid=my-posts-link]'); await c.waitForURL('**/indicacoes**'); await c.waitForSelector('[data-testid=nova-indicacao]');
+assert.equal(await c.locator('[data-testid=new-post-form]').count(), 0, 'a lista de indicações abre antes do formulário');
 await c.click('[data-testid=nova-indicacao]'); await c.waitForURL('**/indicacoes/nova'); await c.waitForSelector('[data-testid=new-post-form]');
 await c.click('[data-testid=publish-post]'); await c.waitForSelector('text=Escolha a foto da indicação');
-console.log('2. "+" abre a lista; "Indicar" abre a nova indicação; sem foto não publica OK');
+console.log('2. Perfil abre a lista; "Indicar" abre a nova indicação; sem foto não publica OK');
 
 // 3. publica: foto, nota 5 e comentário; cai no feed com o aviso
 await c.setInputFiles('[data-testid=post-photo-input]', PHOTO); await c.waitForSelector('[data-testid=photo-preview]');
