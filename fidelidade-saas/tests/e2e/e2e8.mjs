@@ -50,9 +50,9 @@ const wa = await o.locator('a:has-text("Chamar")').first().getAttribute('href');
 assert.match(wa,/^https:\/\/wa\.me\/55\d{10,11}\?text=/);
 await o.screenshot({path:'painel-desk.png', fullPage:true});
 console.log('1. painel com KPIs, gráficos, mapa de horários, ideias e reconquista OK');
-await o.click('nav[aria-label="Período"] >> text=7 dias'); await o.waitForURL('**/dashboard?dias=7');
+await o.click('nav[aria-label="Período"] >> text=7 dias'); await o.waitForURL('**/dashboard/resultados?dias=7');
 await o.waitForSelector('text=nos últimos 7 dias'); 
-await o.click('nav[aria-label="Período"] >> text=90 dias'); await o.waitForURL('**/dashboard?dias=90');
+await o.click('nav[aria-label="Período"] >> text=90 dias'); await o.waitForURL('**/dashboard/resultados?dias=90');
 console.log('2. seletor de período OK');
 
 // ---- clientes por grupo
