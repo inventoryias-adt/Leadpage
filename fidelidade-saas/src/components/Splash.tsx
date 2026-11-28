@@ -20,7 +20,7 @@ const SLOTS: { ch: string; wl: number; wi: number; icon: ReactNode }[] = [
  * O F dourado aparece sozinho no meio, vai para o lado e as outras letras saem de dentro dele; cada letra vira um item de um tipo de lugar
  * que o Fidelize atende (em contorno fino) e, na volta, tudo recolhe para dentro do F, que já vai para o meio enquanto isso.
  * Então quatro cantos de escaneamento se fecham em volta dele e o nome "FIDELIZE" aparece embaixo; por fim o fundo se dissolve e mostra o app (animação em globals.css).
- * Não bloqueia cliques. Toca uma vez por sessão, só no app (não na landing nem nos textos legais) e nunca com "reduzir movimento" ou navegador automatizado;
+ * Não bloqueia cliques. Toca uma vez por dia (e uma vez por sessão), só no app (não na landing nem nos textos legais) e nunca com "reduzir movimento" ou navegador automatizado;
  * `?splash=1` força (para testar). A decisão de pular é tomada antes da primeira pintura por SPLASH_GATE (no <head>), que marca <html data-splash="off">.
  */
 export function Splash() {
@@ -31,6 +31,7 @@ export function Splash() {
       return;
     }
     try { sessionStorage.setItem('fz_splash', '1'); } catch { /* sem armazenamento: toca de novo na próxima abertura */ }
+    try { const t = new Date(); localStorage.setItem('fz_splash_day', `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`); } catch { /* idem */ }
     const t = window.setTimeout(() => setDone(true), 6900);
     return () => window.clearTimeout(t);
   }, []);

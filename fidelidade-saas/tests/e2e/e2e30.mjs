@@ -17,6 +17,8 @@ assert.equal(await p.locator('.splash svg rect').count() >= 4 && await p.locator
 assert.match(await p.locator('.splash').textContent(), /idelize/, 'as letras de "Fidelize" estão na abertura');
 await p.waitForFunction(() => !document.querySelector('.splash'), null, { timeout: 12000 });
 assert.equal(await p.evaluate(() => sessionStorage.getItem('fz_splash')), '1');
+// uma vez por dia: a data de hoje fica guardada e vale também numa sessão nova (app instalado reaberto)
+assert.equal(await p.evaluate(() => { const t = new Date(); return localStorage.getItem('fz_splash_day') === `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`; }), true, 'guarda o dia em que a abertura tocou');
 await p.goto(BASE + '/entrar'); // mesma sessão, sem o parâmetro
 assert.equal(await p.evaluate(() => document.documentElement.getAttribute('data-splash')), 'off');
 const auto = await c1.newPage(); await auto.goto(BASE + '/entrar');
