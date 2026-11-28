@@ -42,6 +42,13 @@ await o.waitForSelector('[data-testid=post-new]');
 await o.goto(BASE + '/dashboard/mais'); await o.waitForSelector('[data-testid=inbox-hub]');
 assert.doesNotMatch(await o.locator('[data-testid=posts-shortcut]').innerText(), /nova/);
 assert.equal(await o.locator('[data-testid=inbox-hub] .bg-rose-500').count(), 0, 'sem bolinhas vermelhas depois de ver tudo');
+// as configurações do negócio (dados, marca, endereço, regras, prêmios, senha) têm seção própria e clara em Mais
+const cfg = o.locator('[data-testid=settings-section]');
+assert.ok(await cfg.isVisible(), 'seção de configurações em Mais');
+const cfgText = await cfg.innerText();
+for (const t of ['Dados e marca', 'Endereço e horários', 'Como os clientes ganham pontos', 'Prêmios', 'Minha conta e senha', 'Todas as configurações']) assert.match(cfgText, new RegExp(t), `Mais tem "${t}"`);
+await cfg.getByText('Minha conta e senha').click(); await o.waitForURL('**/dashboard/configuracoes?**topico=conta**');
+await o.goto(BASE + '/dashboard/mais'); await o.waitForSelector('[data-testid=inbox-hub]');
 console.log('1. a novidade de Avaliações e Indicações some do Início depois que o dono abre a tela OK');
 
 // 2. Regras: Próximo/Anterior também no alto da etapa
