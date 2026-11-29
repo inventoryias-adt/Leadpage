@@ -21,7 +21,7 @@ const items: { href: string; label: string; icon: IconName; main?: boolean }[] =
   { href: '/dashboard/avaliacoes', label: 'Avaliações', icon: 'star' },
   { href: '/dashboard/clube', label: 'Clube', icon: 'gift' },
   { href: '/dashboard/financeiro', label: 'Financeiro', icon: 'chart' },
-  { href: '/dashboard/configuracoes', label: 'Regras', icon: 'cog' },
+  { href: '/dashboard/configuracoes', label: 'Configurações', icon: 'cog' },
 ];
 
 export function DashboardNav({ variant, agenda = false, pending: pendingBookings = 0, orders = false, newOrders = 0, caixa = 0, chats = 0, club = 0, resgates = 0 }: { variant: 'top' | 'bottom'; agenda?: boolean; pending?: number; orders?: boolean; newOrders?: number; caixa?: number; chats?: number; club?: number; resgates?: number }) {

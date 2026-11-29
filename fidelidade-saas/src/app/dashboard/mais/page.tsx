@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icon, type IconName } from '@/components/Icons';
 import { prisma } from '@/lib/db';
 import { loadOwnerNav } from '@/lib/owner-nav';
+import { topicHref } from '@/lib/regras-hub';
 import { formatAvg, summarize } from '@/lib/reviews';
 import { requireActiveRestaurant } from '@/lib/session';
 
@@ -83,11 +84,22 @@ export default async function DashboardMore() {
         </div>
       </section>
 
-      <section aria-label="Prêmios e regras">
-        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Prêmios e regras</h2>
+      <section aria-label="Configurações do meu negócio" data-testid="settings-section">
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Configurações do meu negócio</h2>
+        <div className="glass-panel divide-y divide-slate-100 !rounded-[20px]">
+          <Row href={topicHref('marca')} icon="user" label="Dados e marca" hint="Nome, logo, capa, cor e texto sobre você" />
+          <Row href={topicHref('unidades')} icon="pin" label="Endereço e horários" hint="Onde fica, quando abre e o mapa" />
+          <Row href={topicHref('pontos')} icon="star" label="Como os clientes ganham pontos" hint="Pontos por compra, campanhas e desafios" />
+          <Row href={topicHref('premios')} icon="gift" label="Prêmios" hint="O que o cliente troca por pontos" />
+          <Row href={topicHref('conta')} icon="lock" label="Minha conta e senha" hint="Senha de acesso e assinatura" />
+          <Row href="/dashboard/configuracoes" icon="cog" label="Todas as configurações" hint="Agenda, pedidos, pontos compartilhados e o resto" />
+        </div>
+      </section>
+
+      <section aria-label="Resgates e clube">
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Resgates e clube</h2>
         <div className="glass-panel divide-y divide-slate-100 !rounded-[20px]">
           <Row href="/dashboard/resgates" icon="gift" label="Resgates" hint="Prêmios que os clientes pediram" badge={nav.pendingRedemptions} />
-          <Row href="/dashboard/configuracoes" icon="cog" label="Como os clientes ganham pontos" hint="Regras, prêmios e campanhas" />
           <Link href="/dashboard/clube" className="flex items-center gap-3 px-4 py-3.5" data-testid="club-shortcut">
             <span className="icon-tile !h-9 !w-9"><Icon name="gift" size={18} /></span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">Clube de assinatura</span><span className="block text-xs text-slate-500">{nav.clubDue > 0 ? <b className="text-amber-700">{nav.clubDue} {nav.clubDue === 1 ? 'pagamento a receber' : 'pagamentos a receber'}</b> : 'Planos mensais para clientes fiéis'}</span></span>
