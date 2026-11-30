@@ -37,7 +37,7 @@ await wait(m, 2800);
 await scroll(m, 300, 700); await wait(m, 700);
 b1.mark('faixa');
 await m.selectOption('#wait-period', 'AFTERNOON'); await wait(m, 1400);
-await tap(m, '[data-testid=waitlist-join]', { pause: 500 }); await m.waitForSelector('[data-testid=waitlist-on]'); b1.mark('nafila');
+await tap(m, '[data-testid=waitlist-join]', { pause: 500 }); await wait(m, 900); await m.goto(agendar); await m.waitForSelector('[data-testid=waitlist-on]', { state: 'attached', timeout: 30000 }); await wait(m, 400); b1.mark('nafila');
 await wait(m, 3200);
 const d1 = s1.now(); await s1();
 
@@ -50,6 +50,7 @@ for (let i = 0; i < 40 && sql(`select count(*) from "Notification" where title l
 await m.goto(BASE + '/avisos'); await m.waitForLoadState('networkidle'); await wait(m, 500);
 const s2 = await record(m, `${OUT}/espera-p2.mp4`); const b2 = beats(s2); b2.mark('aviso');
 await wait(m, 3000);
+await tap(m, 'text=/Hoje/i >> nth=0', { pause: 700 }); // os avisos agora vêm agrupados por dia: abre o grupo de hoje
 await tap(m, 'a:has-text("Abriu um horário"), a:has-text("Abrir horário"), a:has-text("Ver horário")', { pause: 600 }); await m.waitForSelector('[data-testid=hold-active]'); b2.mark('reservado');
 await wait(m, 2200);
 await scroll(m, 1100, 1100); await wait(m, 800);

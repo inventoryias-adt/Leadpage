@@ -1,6 +1,6 @@
 // Vídeo 3 (agenda): a cliente agenda um horário e o dono vê e confirma. Gera out/agenda-raw.mp4 e out/agenda-beats.json.
 import fs from 'node:fs';
-import { BASE, sql, resetAgenda, launchPhone, phoneContext, record, tap, scroll, wait, beats, joinParts } from './lib.mjs';
+import { BASE, sql, resetAgenda, launchPhone, phoneContext, record, tap, tapIf, tapGo, scroll, wait, beats, joinParts } from './lib.mjs';
 const OUT = 'marketing/video/out';
 fs.mkdirSync(OUT, { recursive: true });
 resetAgenda();
@@ -15,14 +15,16 @@ await c.click('button:has-text("Entrar") >> nth=-1'); await c.waitForURL('**/car
 await c.goto(`${BASE}/lugar/${rid}/agendar`); await c.waitForLoadState('networkidle'); await wait(c, 600);
 const s1 = await record(c, `${OUT}/agenda-p1.mp4`); const b1 = beats(s1); b1.mark('servicos');
 await wait(c, 2000);
-await tap(c, 'a:has-text("Corte")', { pause: 300 }); await c.waitForURL('**servico=**'); await c.waitForLoadState('networkidle'); b1.mark('profissional');
+const corte = sql(`select id from "Service" where "restaurantId"='${rid}' and name like 'Corte%' limit 1`);
+await tap(c, 'a:has-text("Corte")', { pause: 300 }); await c.waitForURL('**servico=**');
+// o navegador de gravação trava quando o app troca sozinho para o primeiro dia livre; abre direto o endereço já com o dia
+await c.goto(`${BASE}/lugar/${rid}/agendar?servico=${corte}&data=${tomorrow}`); await c.waitForLoadState('networkidle'); b1.mark('profissional');
 await wait(c, 1100);
-await tap(c, 'a:has-text("Amanhã")', { pause: 200 }); await c.waitForURL('**data=**'); await c.waitForLoadState('networkidle');
 await wait(c, 500);
-await tap(c, 'a[href*="prof="]:has-text("Léo")', { pause: 300 }); await c.waitForURL('**prof=**'); await c.waitForLoadState('networkidle'); b1.mark('horario');
+await tapGo(c, 'a[href*="prof="]:has-text("Léo")', { pause: 300 }); b1.mark('horario');
 await wait(c, 1800);
 await scroll(c, 260, 700);
-await tap(c, 'a:has-text("14:30")', { pause: 300 }); await c.waitForURL('**hora=**'); await c.waitForLoadState('networkidle'); b1.mark('confirmar');
+await tapGo(c, 'a[href*="hora="]:has-text("14:20")', { pause: 300 }); b1.mark('confirmar');
 await wait(c, 800);
 await scroll(c, 1100, 1100);
 await wait(c, 900);

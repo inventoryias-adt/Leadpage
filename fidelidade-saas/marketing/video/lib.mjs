@@ -7,13 +7,13 @@ export const DB = process.env.DB || 'postgresql://postgres:postgres@localhost:54
 export const sql = (q) => execSync(`psql ${DB} -At -c ${JSON.stringify(q)}`).toString().trim();
 export const launch = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
 // Celular para gravar: janela de 390x844 com escala 2x (os quadros saem em 780x1688, nítidos).
-export const launchPhone = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--force-device-scale-factor=2', '--window-size=390,844', '--hide-scrollbars'] });
-export const phoneContext = async (b, opts = {}) => { const ctx = await b.newContext({ viewport: null, ...opts }); await prepare(ctx); await touchDot(ctx); return ctx; };
+export const launchPhone = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--hide-scrollbars'] });
+export const phoneContext = async (b, opts = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...opts }); await prepare(ctx); await touchDot(ctx); return ctx; };
 export const wait = (page, ms) => page.waitForTimeout(ms);
 
 // Marca "Li e concordo" nos cadastros e esconde avisos que não servem no vídeo.
 export const prepare = (ctx) => ctx.addInitScript(() => {
-  addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'nextjs-portal,#__next-build-watcher{display:none!important}'; document.head.appendChild(s); });
+  addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'nextjs-portal,#__next-build-watcher{display:none!important}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'; document.head.appendChild(s); });
   try { localStorage.setItem('fz_intro_v1', '1'); localStorage.setItem('fz_install_intro_v1', '1'); sessionStorage.setItem('fz_splash', '1'); } catch {}
   const f = () => document.querySelectorAll('input[name=acceptTerms]').forEach((e) => { if (!e.checked) e.click(); });
   new MutationObserver(f).observe(document, { subtree: true, childList: true });
@@ -28,7 +28,7 @@ export const touchDot = (ctx) => ctx.addInitScript(() => {
   const add = () => {
     if (document.getElementById('fz-dot')) return;
     const s = document.createElement('style');
-    s.textContent = '#fz-dot{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(198,244,50,.55);border:3px solid rgba(15,31,61,.55);pointer-events:none;z-index:2147483647;transform:translate(-100px,-100px) scale(1);transition:transform .08s linear,opacity .2s;opacity:0}#fz-dot.on{opacity:1}#fz-dot.down{background:rgba(198,244,50,.9)}';
+    s.textContent = '#fz-dot{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(233,196,106,.6);border:3px solid rgba(18,36,28,.55);pointer-events:none;z-index:2147483647;transform:translate(-100px,-100px) scale(1);transition:transform .08s linear,opacity .2s;opacity:0}#fz-dot.on{opacity:1}#fz-dot.down{background:rgba(198,244,50,.9)}';
     document.head.appendChild(s);
     const d = document.createElement('div'); d.id = 'fz-dot'; document.body.appendChild(d);
     const at = (e) => { d.classList.add('on'); d.style.transform = `translate(${e.clientX}px,${e.clientY}px) scale(${d.classList.contains('down') ? 0.8 : 1})`; };
@@ -83,6 +83,22 @@ export async function tap(page, target, { pause = 450, steps = 14 } = {}) {
   await page.waitForTimeout(120);
   await page.mouse.down(); await page.waitForTimeout(90); await page.mouse.up();
   await page.waitForTimeout(pause);
+}
+
+// Toca só se o elemento aparecer logo (usado quando o app já deixou o passo escolhido sozinho).
+export async function tapIf(page, target, opts = {}) {
+  const loc = typeof target === 'string' ? page.locator(target).first() : target;
+  if (!(await loc.isVisible().catch(() => false))) { await loc.waitFor({ state: 'visible', timeout: opts.wait ?? 1500 }).catch(() => {}); }
+  if (await loc.isVisible().catch(() => false)) { await tap(page, loc, opts); return true; }
+  return false;
+}
+
+// Toca no link (para o vídeo mostrar o toque) e abre o endereço dele direto: no navegador de gravação a troca de filtros da agenda trava.
+export async function tapGo(page, target, { pause = 300 } = {}) {
+  const loc = typeof target === 'string' ? page.locator(target).first() : target;
+  const href = await loc.getAttribute('href');
+  await tap(page, loc, { pause });
+  await page.goto(new URL(href, page.url()).toString()); await page.waitForLoadState('networkidle');
 }
 
 // Rolagem suave com a roda do mouse.
