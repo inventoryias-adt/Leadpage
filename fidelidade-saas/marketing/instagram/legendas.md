@@ -1,6 +1,6 @@
 # Fidelize no Instagram — perfil, legendas e calendário
 
-> O @usefidelize que aparece no rodapé das artes é um **nome provisório**. Se o seu perfil tiver outro nome, me diga que eu troco em todas as artes.
+> O @fidelize.app que aparece no rodapé das artes é o perfil oficial do Fidelize.
 
 ## Perfil
 

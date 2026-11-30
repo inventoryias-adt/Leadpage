@@ -1,7 +1,7 @@
 # Série 2 — "Chega de cartãozinho" (tom lúdico)
 
 Ideia: tirar sarro do cartão de carimbo de papel e mostrar o cliente com os pontos na palma da mão, sem cartão na carteira.
-O @usefidelize no rodapé é nome provisório. "Café da Esquina" e os pontos nas telas são exemplos ilustrativos.
+O @fidelize.app no rodapé é o perfil oficial. "Café da Esquina" e os pontos nas telas são exemplos ilustrativos.
 
 ## Ordem sugerida
 | # | Arte | Papel na série |

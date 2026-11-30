@@ -1,6 +1,6 @@
 # Série 3 — formatos variados para movimentar o perfil
 
-O @usefidelize no rodapé é nome provisório. Valores e exemplos (R$ 80, +200 pontos, "Café da Esquina") são ilustrativos.
+O @fidelize.app no rodapé é o perfil oficial. Valores e exemplos (R$ 80, +200 pontos, "Café da Esquina") são ilustrativos.
 
 ## Tipos de post (e como usar)
 | # | Arte | Tipo | Melhor uso |
