@@ -85,6 +85,20 @@ export async function tap(page, target, { pause = 450, steps = 14 } = {}) {
   await page.waitForTimeout(pause);
 }
 
+// Toque de verdade (eventos de toque do celular): num contexto "iPhone" o clique do mouse não dispara alguns botões. O ponto do vídeo acompanha o mouse.
+export async function tapT(page, target, { pause = 450, steps = 14 } = {}) {
+  const loc = typeof target === 'string' ? page.locator(target).first() : target;
+  await loc.scrollIntoViewIfNeeded();
+  await loc.evaluate((el) => { const r = el.getBoundingClientRect(); if (r.bottom > innerHeight - 120 || r.top < 80) el.scrollIntoView({ block: 'center' }); }); // fora da barra de baixo, que flutua por cima da tela
+  await page.waitForTimeout(150);
+  const bb = await loc.boundingBox();
+  const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
+  await page.mouse.move(x, y, { steps });
+  await page.waitForTimeout(120);
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(pause);
+}
+
 // Toca só se o elemento aparecer logo (usado quando o app já deixou o passo escolhido sozinho).
 export async function tapIf(page, target, opts = {}) {
   const loc = typeof target === 'string' ? page.locator(target).first() : target;
