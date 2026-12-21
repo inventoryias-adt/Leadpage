@@ -37,6 +37,7 @@ export async function toggleClubPlan(formData: FormData) {
 export async function addClubSubscriber(_: FormState, formData: FormData): Promise<FormState> {
   const restaurant = await requireActiveRestaurant();
   if (await getAdmin()) return fail('No modo suporte não dá para cadastrar assinantes.', formData);
+  if (!(await allow(`clubadd:${restaurant.id}`, 40, 24 * 3600))) return fail(TOO_MANY, formData);
   try {
     await addSubscriber(restaurant.id, { cpf: String(formData.get('cpf') ?? ''), planId: String(formData.get('planId') ?? ''), paid: formData.get('paid') === 'on' });
   } catch (e) {

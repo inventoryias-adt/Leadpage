@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -18,8 +19,23 @@ function secret() {
   return new TextEncoder().encode(s);
 }
 
+/**
+ * Marca da senha atual, guardada no token. Quando a senha muda (troca, link do e-mail ou senha temporária da administração),
+ * a marca deixa de bater e todas as sessões antigas caem — inclusive a de um celular perdido ou de um invasor.
+ */
+const passwordMark = (hash: string | null | undefined) => createHash('sha256').update(hash ?? '').digest('base64url').slice(0, 16);
+
+async function currentHash(kind: Kind, id: string) {
+  const select = { passwordHash: true } as const;
+  const row =
+    kind === 'restaurant' ? await prisma.restaurant.findUnique({ where: { id }, select })
+    : kind === 'customer' ? await prisma.customer.findUnique({ where: { id }, select })
+    : await prisma.adminUser.findUnique({ where: { id }, select });
+  return row?.passwordHash;
+}
+
 async function create(kind: Kind, id: string, maxAge = MAX_AGE_S[kind]) {
-  const token = await new SignJWT({ kind })
+  const token = await new SignJWT({ kind, pm: passwordMark(await currentHash(kind, id)) })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(id)
     .setIssuedAt()
@@ -35,16 +51,19 @@ async function create(kind: Kind, id: string, maxAge = MAX_AGE_S[kind]) {
   });
 }
 
-async function read(kind: Kind): Promise<string | null> {
+async function read(kind: Kind): Promise<{ id: string; mark: unknown } | null> {
   const token = (await cookies()).get(COOKIE[kind])?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    return payload.kind === kind && payload.sub ? payload.sub : null;
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ['HS256'] });
+    return payload.kind === kind && payload.sub ? { id: payload.sub, mark: payload.pm } : null;
   } catch {
     return null;
   }
 }
+
+/** A linha do banco só vale se a senha não mudou desde que a sessão foi criada. */
+const stillValid = <T extends { passwordHash: string | null }>(row: T | null, mark: unknown): T | null => (row && passwordMark(row.passwordHash) === mark ? row : null);
 
 async function destroy(kind: Kind) {
   (await cookies()).delete(COOKIE[kind]);
@@ -61,15 +80,15 @@ export const startImpersonation = (restaurantId: string) => create('restaurant',
 
 // cache(): layout e página pedem a mesma sessão na mesma requisição — uma única ida ao banco.
 export const getRestaurant = cache(async () => {
-  const id = await read('restaurant');
-  return id ? prisma.restaurant.findUnique({ where: { id } }) : null;
+  const s = await read('restaurant');
+  return s ? stillValid(await prisma.restaurant.findUnique({ where: { id: s.id } }), s.mark) : null;
 });
 
 /** Administrador logado e ativo (a sessão é conferida no banco a cada requisição, então desativar corta o acesso na hora). */
 export const getAdmin = cache(async () => {
-  const id = await read('admin');
-  if (!id) return null;
-  const admin = await prisma.adminUser.findUnique({ where: { id } });
+  const s = await read('admin');
+  if (!s) return null;
+  const admin = stillValid(await prisma.adminUser.findUnique({ where: { id: s.id } }), s.mark);
   return admin && admin.active && admin.passwordHash ? admin : null;
 });
 
@@ -80,8 +99,8 @@ export async function requireAdmin() {
 }
 
 export const getCustomer = cache(async () => {
-  const id = await read('customer');
-  return id ? prisma.customer.findUnique({ where: { id } }) : null;
+  const s = await read('customer');
+  return s ? stillValid(await prisma.customer.findUnique({ where: { id: s.id } }), s.mark) : null;
 });
 
 /** Garante restaurante logado; senão manda para o login. */

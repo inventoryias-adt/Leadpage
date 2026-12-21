@@ -121,13 +121,17 @@ export async function customerRecover(_: FormState, formData: FormData): Promise
 
   const customer = await prisma.customer.findUnique({ where: { cpf } });
   if (!customer) return fail('Não encontramos cadastro com este CPF. Use “Criar conta”.', formData);
-  // Quem já tem senha e pode receber e-mail redefine por e-mail: CPF + telefone sozinhos não bastam para trocar uma senha.
-  if (customer.passwordHash && emailConfigured()) return fail('Esta conta já tem senha. Use “Esqueci minha senha” para receber um link por e-mail.', formData);
+  // CPF + telefone NUNCA trocam uma senha que já existe (são dados que vazam com facilidade): só o link por e-mail troca.
+  // Este caminho vale apenas para o cadastro antigo, que ainda não tem senha nenhuma.
+  if (customer.passwordHash) {
+    return fail(emailConfigured() ? 'Esta conta já tem senha. Use “Esqueci minha senha” para receber um link por e-mail.' : 'Esta conta já tem senha. Fale com o suporte para recuperar o acesso.', formData);
+  }
   if (customer.phone !== phone) return fail('O telefone não confere com o cadastrado para este CPF.', formData);
   const taken = await prisma.customer.findUnique({ where: { email }, select: { id: true } });
   if (taken && taken.id !== customer.id) return fail('Este e-mail já está em uso por outra conta.', formData);
 
-  await prisma.customer.update({ where: { id: customer.id }, data: { email, passwordHash: await hashPassword(password), ...termsRecord() } });
+  const created = await prisma.customer.updateMany({ where: { id: customer.id, passwordHash: null }, data: { email, passwordHash: await hashPassword(password), ...termsRecord() } });
+  if (created.count !== 1) return fail('Esta conta já tem senha. Use “Esqueci minha senha”.', formData);
   return finishLogin(customer.id, formData);
 }
 
@@ -320,6 +324,10 @@ export async function saveBirthday(_: FormState, formData: FormData): Promise<Fo
   const day = Number(formData.get('birthDay'));
   const month = Number(formData.get('birthMonth'));
   if (!validBirthday(day, month)) return { error: 'Escolha um dia e um mês válidos.' };
+  // Antifraude: o aniversário rende presente, então não pode ser trocado à vontade.
+  if ((day !== customer.birthDay || month !== customer.birthMonth) && !(await allow(`bday:${customer.id}`, 3, 365 * 24 * 3600))) {
+    return { error: 'O aniversário já foi alterado algumas vezes. Fale com o suporte para corrigir.' };
+  }
   await prisma.customer.update({ where: { id: customer.id }, data: { birthDay: day, birthMonth: month } });
   revalidatePath('/perfil');
   revalidatePath('/lugar', 'layout');
@@ -425,5 +433,6 @@ export async function changeCustomerPassword(_: FormState, formData: FormData): 
   if (bad) return fail(bad, formData);
   if (await verifyPassword(next.data, customer.passwordHash)) return fail('A nova senha precisa ser diferente da atual.', formData);
   await prisma.customer.update({ where: { id: customer.id }, data: { passwordHash: await hashPassword(next.data) } });
+  await startCustomerSession(customer.id); // este aparelho continua; os outros saem
   return { ok: 'Senha alterada.' };
 }
