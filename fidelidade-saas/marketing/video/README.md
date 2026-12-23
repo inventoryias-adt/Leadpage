@@ -15,4 +15,4 @@ Prontos para postar em `mp4/`: `fidelize-video-cliente.mp4`, `-caixa`, `-agenda`
 O fechamento mostra o preço do app: **R$ 39,90 no primeiro mês**, depois R$ 69,90 por mês (valores em `stories.mjs`, iguais a `src/lib/plan.ts`).
 O vídeo do Caixa mostra os três jeitos de lançar: CPF, ID da conta e QR Code; o da agenda diz que concluir o atendimento credita os pontos.
 
-Os nomes (Café da Esquina, Barbearia do Léo, Marina) e o `@usefidelize` do fechamento são ilustrativos/provisórios.
+Os nomes (Café da Esquina, Barbearia do Léo, Marina) são ilustrativos. O fechamento usa o perfil oficial `@fidelize.app`.

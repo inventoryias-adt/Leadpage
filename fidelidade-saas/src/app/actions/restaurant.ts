@@ -698,7 +698,8 @@ export async function lookupCpf(cpfRaw: string): Promise<CpfLookup> {
   const restaurant = await requireActiveRestaurant();
   const key = customerKey(cpfRaw);
   if (!key) return { status: 'invalid' };
-  if (!(await allow(`cpflookup:${restaurant.id}`, 60, 600))) return { status: 'limit' };
+  // Dois limites: rajada e total do dia, para o caixa não virar consulta de "de quem é este CPF".
+  if (!(await allow(`cpflookup:${restaurant.id}`, 30, 600)) || !(await allow(`cpflookup-day:${restaurant.id}`, 300, 24 * 3600))) return { status: 'limit' };
   const customer = await prisma.customer.findUnique({ where: key, select: { name: true } });
   if (customer) return { status: 'found', name: shortName(customer.name) };
   return 'accountCode' in key ? { status: 'noid' } : { status: 'new' };
@@ -751,6 +752,12 @@ export async function creditByCpf(_: CaixaState, formData: FormData): Promise<Ca
   const customer = await prisma.customer.findUnique({ where: key, select: { id: true, name: true } });
   if (!customer) return { error: 'accountCode' in key ? 'Nenhuma conta com este ID. Confira o código com o cliente.' : 'Este CPF ainda não tem conta. Gere o QR Code e envie por WhatsApp para ele criar a conta.' };
   if (!(await allow(`cpfcredit:${restaurant.id}`, 120, 600))) return { error: TOO_MANY };
+  // Lançar por CPF num cliente que ainda não é deste lugar passa a mostrar o nome e o telefone dele no painel:
+  // o limite diário impede montar uma lista de contatos digitando CPFs.
+  const known = await prisma.wallet.findUnique({ where: { customerId_restaurantId: { customerId: customer.id, restaurantId: restaurant.id } }, select: { id: true } });
+  if (!known && !(await allow(`cpfnew:${restaurant.id}`, 40, 24 * 3600))) {
+    return { error: 'Muitos clientes novos pelo CPF hoje. Para os próximos, gere o QR Code.' };
+  }
   // Segurança contra clique duplo: o mesmo lançamento (mesmo cliente e mesmos pontos) não repete em 20 segundos.
   if (!(await allow(`cpfdup:${restaurant.id}:${customer.id}:${launch.points}:${launch.amountCents}`, 1, 20))) {
     return { error: 'Este mesmo lançamento acabou de ser feito. Confira em "Últimos lançamentos" antes de repetir.' };

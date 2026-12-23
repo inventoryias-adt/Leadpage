@@ -2,6 +2,8 @@
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
+  // Política mínima (não mexe em estilos, fotos nem mapa): ninguém embute o app em outra página, troca a base dos links ou injeta plugins.
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   // GPS (check-in, "Onde está?") e câmera ficam só para o próprio app; microfone, pagamento e USB, nunca.

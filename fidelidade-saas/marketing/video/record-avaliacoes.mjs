@@ -28,7 +28,9 @@ const b = await launchPhone();
 const cctx = await phoneContext(b); const c = await cctx.newPage();
 await c.goto(BASE + '/entrar'); await c.fill('input[name=email]', 'marina@demo.com'); await c.fill('input[name=password]', 'senha-cliente-1');
 await c.click('button:has-text("Entrar") >> nth=-1'); await c.waitForURL('**/carteira'); await c.waitForLoadState('networkidle');
-await c.goto(BASE + '/avisos'); await c.waitForSelector('a:has-text("Como foi o atendimento?")'); await wait(c, 1200);
+await c.goto(BASE + '/avisos'); await c.waitForLoadState('networkidle'); await wait(c, 800);
+if (!(await c.locator('a:has-text("Como foi o atendimento?")').first().isVisible())) await c.locator('text=/Hoje/i').first().click(); // os avisos vêm agrupados por dia
+await c.waitForSelector('a:has-text("Como foi o atendimento?")'); await wait(c, 1200);
 const s1 = await record(c, `${OUT}/avaliacoes-p1.mp4`); const b1 = beats(s1); b1.mark('aviso');
 await c.mouse.move(200, 500); await c.mouse.move(210, 520); // força um quadro novo, sem o esqueleto de carregamento
 await wait(c, 2600);
@@ -71,7 +73,9 @@ await tap(o, mineCard.locator('textarea[name=reply]'), { pause: 300 });
 await o.keyboard.type('Obrigado, Marina! Até a próxima.', { delay: 45 });
 await wait(o, 500);
 await tap(o, mineCard.locator('button:has-text("Publicar resposta")'), { pause: 400 });
-await o.waitForSelector('[data-testid=reviews-ok]'); b3.mark('publicada');
+await wait(o, 1200); // o navegador de gravação não atualiza a tela depois da ação: abre a página de retorno direto
+if (!(await o.locator('[data-testid=reviews-ok]').count())) { await o.goto(`${BASE}/dashboard/avaliacoes?ok=${encodeURIComponent('Resposta publicada.')}`); await o.waitForLoadState('networkidle'); }
+await o.waitForSelector('[data-testid=reviews-ok]', { state: 'attached', timeout: 30000 }); b3.mark('publicada');
 await wait(o, 2800);
 const d3 = s3.now(); await s3();
 

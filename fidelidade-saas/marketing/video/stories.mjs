@@ -1,5 +1,5 @@
 // Roteiros dos vídeos: texto de abertura, legendas ligadas aos marcadores da gravação e fechamento.
-export const OUTRO = { lines: 'Fidelidade que <em>cabe no celular</em>.', price: 'R$ 39,90', priceNote: 'no primeiro mês', sub: 'Depois, R$ 69,90 por mês. Sem taxa de adesão e sem fidelidade.', cta: 'Link na bio', handle: '@usefidelize' };
+export const OUTRO = { lines: 'Fidelidade que <em>cabe no celular</em>.', price: 'R$ 39,90', priceNote: 'no primeiro mês', sub: 'Depois, R$ 69,90 por mês. Sem taxa de adesão e sem fidelidade.', cta: 'Link na bio', handle: '@fidelize.app' };
 
 export const stories = {
   cliente: {

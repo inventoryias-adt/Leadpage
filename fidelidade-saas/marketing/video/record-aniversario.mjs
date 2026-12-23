@@ -32,6 +32,7 @@ if (!(r.birthdayGifts >= 1)) throw new Error('o presente não foi creditado: ' +
 
 // parte 2: o aviso e o saldo
 await p.goto(BASE + '/avisos'); await p.waitForLoadState('networkidle'); await wait(p, 600);
+await p.locator('text=/Hoje/i').first().click(); await wait(p, 500); // os avisos vêm agrupados por dia: abre o de hoje
 const s2 = await record(p, `${OUT}/aniversario-p2.mp4`); const b2 = beats(s2); b2.mark('aviso');
 await wait(p, 3000);
 await p.goto(`${BASE}/lugar/${rid}`); await p.waitForLoadState('networkidle'); b2.mark('saldo');

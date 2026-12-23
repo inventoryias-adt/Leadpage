@@ -1,22 +1,24 @@
 # Fidelize no Instagram — perfil, legendas e calendário
 
-> O @usefidelize que aparece no rodapé das artes é um **nome provisório**. Se o seu perfil tiver outro nome, me diga que eu troco em todas as artes.
+> O @fidelize.app que aparece no rodapé das artes é o perfil oficial do Fidelize.
 
 ## Perfil
 
-**Foto de perfil:** `png/00-foto-de-perfil.png`
+**Foto de perfil:** `png/00-foto-de-perfil.png` (F dourado sobre verde-floresta)
 
-**Nome:** Fidelize | Programa de fidelidade
+**@:** `@fidelize.app`
+
+**Nome:** Fidelize | Clube de pontos
 
 **Bio (até 150 caracteres):**
 ```
-Faça seu cliente voltar 💚
-Pontos, prêmios e agenda num só lugar.
-Sem app pra baixar. 1º mês R$ 39,90.
-👇 Peça sua conta
+Faça seus clientes voltarem.
+Pontos, prêmios e campanhas pelo CPF ou QR Code.
+Sem app para baixar.
+👇 Conheça o Fidelize
 ```
 
-**Link da bio:** a página de venda (`/quero-o-fidelize` ou a inicial). Troque pelo domínio próprio quando comprar.
+**Link da bio:** `https://fidelize-nu.vercel.app?utm_source=instagram` (troque pelo domínio próprio quando houver).
 
 **Destaques sugeridos:** Como funciona · Prêmios · Agenda · Preço
 

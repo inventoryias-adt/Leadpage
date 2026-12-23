@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { normalizePhone } from '@/lib/br';
 import { createCheckoutUrl, createPortalUrl } from '@/lib/payments';
-import { endRestaurantSession, requireRestaurant, startRestaurantSession } from '@/lib/session';
+import { endRestaurantSession, getAdmin, requireRestaurant, startImpersonation, startRestaurantSession } from '@/lib/session';
 import { fail, type FormState } from '@/lib/form';
 import { DEFAULT_UNIT_NAME } from '@/lib/units';
 import { TERMS_REQUIRED_MESSAGE, termsAccepted, termsRecord } from '@/lib/legal';
@@ -112,5 +112,7 @@ export async function changePassword(_: FormState, formData: FormData): Promise<
   if (!(await verifyPassword(parsed.data.current, restaurant.passwordHash))) return fail('A senha atual está incorreta.', formData);
   if (parsed.data.current === parsed.data.next) return fail('A nova senha precisa ser diferente da atual.', formData);
   await prisma.restaurant.update({ where: { id: restaurant.id }, data: { passwordHash: await hashPassword(parsed.data.next) } });
+  // Trocar a senha derruba as outras sessões; esta é renovada (no modo suporte, continua curta).
+  await ((await getAdmin()) ? startImpersonation(restaurant.id) : startRestaurantSession(restaurant.id));
   return { ok: 'Senha alterada.' };
 }
